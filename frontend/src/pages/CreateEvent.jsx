@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { apiRequest } from '../api/client';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -13,31 +14,42 @@ function CreateEvent({ onEventCreated }) {
   const [windowStart, setWindowStart] = useState('');
   const [windowEnd, setWindowEnd] = useState('');
   const [requiredCapacity, setRequiredCapacity] = useState(5);
-  const [priority, setPriority] = useState(2); // 1 = low, 2 = normal, 3 = high
+  const [priority, setPriority] = useState(2);
   const [selectedParticipants, setSelectedParticipants] = useState({});
+  const [isRecurring, setIsRecurring] = useState(false);
+  const [recurrenceFrequency, setRecurrenceFrequency] = useState('weekly');
+  const [recurrenceCount, setRecurrenceCount] = useState(2);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+
   const { t } = useLanguage();
 
   useEffect(() => {
-    apiRequest('/users').then(setUsers).catch((err) => setError(err.message));
+    apiRequest('/users')
+      .then(setUsers)
+      .catch((err) => setError(err.message));
   }, []);
 
   function toggleParticipant(userId) {
     setSelectedParticipants((prev) => {
       const updated = { ...prev };
+
       if (updated[userId]) {
         delete updated[userId];
       } else {
         updated[userId] = 'optional';
       }
+
       return updated;
     });
   }
 
   function setParticipantType(userId, type) {
-    setSelectedParticipants((prev) => ({ ...prev, [userId]: type }));
+    setSelectedParticipants((prev) => ({
+      ...prev,
+      [userId]: type,
+    }));
   }
 
   function extractTime(datetimeLocalValue) {
@@ -79,16 +91,22 @@ function CreateEvent({ onEventCreated }) {
       return;
     }
 
-    const windowMinutes = (new Date(windowEnd) - new Date(windowStart)) / 60000;
+    const windowMinutes =
+      (new Date(windowEnd) - new Date(windowStart)) / 60000;
+
     if (Number(durationMinutes) > windowMinutes) {
-      setError(`Duration (${durationMinutes} min) is longer than the selected time window (${windowMinutes} min). Choose a shorter duration or a wider window.`);
+      setError(
+        `Duration (${durationMinutes} min) is longer than the selected time window (${windowMinutes} min). Choose a shorter duration or a wider window.`
+      );
       return;
     }
 
-    const participants = Object.entries(selectedParticipants).map(([userId, type]) => ({
-      user_id: Number(userId),
-      is_mandatory: type === 'mandatory',
-    }));
+    const participants = Object.entries(selectedParticipants).map(
+      ([userId, type]) => ({
+        user_id: Number(userId),
+        is_mandatory: type === 'mandatory',
+      })
+    );
 
     if (participants.length === 0) {
       setError('Select at least one participant.');
@@ -96,28 +114,48 @@ function CreateEvent({ onEventCreated }) {
     }
 
     setLoading(true);
+
     try {
+      const eventData = {
+        title,
+        duration_minutes: Number(durationMinutes),
+        requested_window_start: windowStart,
+        requested_window_end: windowEnd,
+        required_capacity: Number(requiredCapacity),
+        priority: Number(priority),
+        participants,
+      };
+
+      if (isRecurring) {
+        eventData.recurrence_frequency = recurrenceFrequency;
+        eventData.recurrence_count = Number(recurrenceCount);
+      }
+
       const result = await apiRequest('/events', {
         method: 'POST',
-        body: JSON.stringify({
-          title,
-          duration_minutes: Number(durationMinutes),
-          requested_window_start: windowStart,
-          requested_window_end: windowEnd,
-          required_capacity: Number(requiredCapacity),
-          priority: Number(priority),
-          participants,
-        }),
+        body: JSON.stringify(eventData),
       });
 
-      setSuccess(`Event "${result.event.title}" created successfully.`);
+      const totalOccurrences = result.totalOccurrences || 1;
+
+      setSuccess(
+        isRecurring
+          ? `Recurring event "${result.event.title}" created successfully with ${totalOccurrences} occurrences.`
+          : `Event "${result.event.title}" created successfully.`
+      );
+
       setTitle('');
       setWindowStart('');
       setWindowEnd('');
       setSelectedParticipants({});
       setPriority(2);
+      setIsRecurring(false);
+      setRecurrenceFrequency('weekly');
+      setRecurrenceCount(2);
 
-      if (onEventCreated) onEventCreated(result.event);
+      if (onEventCreated) {
+        onEventCreated(result.event);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -164,6 +202,7 @@ function CreateEvent({ onEventCreated }) {
                 required
               />
             </div>
+
             <div className="ce-field">
               <label>{t('createEvent.latestEnd')}</label>
               <input
@@ -197,13 +236,68 @@ function CreateEvent({ onEventCreated }) {
               <option value={2}>{t('createEvent.priorityNormal')}</option>
               <option value={3}>{t('createEvent.priorityHigh')}</option>
             </select>
-            <small className="ce-hint">{t('createEvent.priorityHint')}</small>
+
+            <small className="ce-hint">
+              {t('createEvent.priorityHint')}
+            </small>
           </div>
 
           <div className="ce-field">
+            <label>
+              <input
+                type="checkbox"
+                checked={isRecurring}
+                onChange={(e) => setIsRecurring(e.target.checked)}
+              />
+              Enable recurring event
+            </label>
+          </div>
+
+          {isRecurring && (
+            <>
+              <div className="ce-field">
+                <label>Repeat frequency</label>
+
+                <select
+                  className="ce-select"
+                  value={recurrenceFrequency}
+                  onChange={(e) => setRecurrenceFrequency(e.target.value)}
+                >
+                  <option value="daily">Daily</option>
+                  <option value="weekly">Weekly</option>
+                </select>
+              </div>
+
+              <div className="ce-field">
+                <label>Number of occurrences</label>
+
+                <select
+                  className="ce-select"
+                  value={recurrenceCount}
+                  onChange={(e) => setRecurrenceCount(Number(e.target.value))}
+                >
+                  {[2, 3, 4, 5, 6, 7, 8, 9, 10].map((count) => (
+                    <option key={count} value={count}>
+                      {count} occurrences
+                    </option>
+                  ))}
+                </select>
+
+                <small className="ce-hint">
+                  The count includes the original event. Maximum 10 occurrences.
+                </small>
+              </div>
+            </>
+          )}
+
+          <div className="ce-field">
             <label>{t('createEvent.participants')}</label>
+
             <div className="ce-participants-box">
-              {users.length === 0 && <p className="ce-empty">{t('createEvent.noUsers')}</p>}
+              {users.length === 0 && (
+                <p className="ce-empty">{t('createEvent.noUsers')}</p>
+              )}
+
               {users.map((u) => (
                 <div key={u.id} className="ce-participant-row">
                   <input
@@ -211,15 +305,25 @@ function CreateEvent({ onEventCreated }) {
                     checked={!!selectedParticipants[u.id]}
                     onChange={() => toggleParticipant(u.id)}
                   />
-                  <span className="ce-participant-name">{u.name} ({u.email})</span>
+
+                  <span className="ce-participant-name">
+                    {u.name} ({u.email})
+                  </span>
+
                   {selectedParticipants[u.id] && (
                     <select
                       className="ce-participant-role"
                       value={selectedParticipants[u.id]}
-                      onChange={(e) => setParticipantType(u.id, e.target.value)}
+                      onChange={(e) =>
+                        setParticipantType(u.id, e.target.value)
+                      }
                     >
-                      <option value="optional">{t('createEvent.optional')}</option>
-                      <option value="mandatory">{t('createEvent.mandatory')}</option>
+                      <option value="optional">
+                        {t('createEvent.optional')}
+                      </option>
+                      <option value="mandatory">
+                        {t('createEvent.mandatory')}
+                      </option>
                     </select>
                   )}
                 </div>
