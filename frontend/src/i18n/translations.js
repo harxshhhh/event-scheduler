@@ -1,3 +1,4 @@
+
 export const translations = {
   en: {
     appName: 'Event Scheduler',
@@ -77,6 +78,13 @@ export const translations = {
       priorityNormal: 'Normal',
       priorityHigh: 'High',
       priorityHint: 'When events compete for the same slot or room, higher priority is scheduled first.',
+      recurring: 'Enable recurring event',
+      frequency: 'Repeat frequency',
+      daily: 'Daily',
+      weekly: 'Weekly',
+      occurrenceCount: 'Number of occurrences',
+      occurrences: 'occurrences',
+      recurrenceHint: 'The count includes the original event. Maximum 10 occurrences.',
     },
     settings: {
       title: 'Settings',
@@ -178,6 +186,13 @@ export const translations = {
       priorityNormal: 'Normal',
       priorityHigh: 'Alta',
       priorityHint: 'Cuando varios eventos compiten por el mismo horario o sala, se programa primero el de mayor prioridad.',
+      recurring: 'Activar evento recurrente',
+      frequency: 'Frecuencia de repetición',
+      daily: 'Diariamente',
+      weekly: 'Semanalmente',
+      occurrenceCount: 'Número de repeticiones',
+      occurrences: 'repeticiones',
+      recurrenceHint: 'El número incluye el evento original. Máximo 10 repeticiones.',
     },
     settings: {
       title: 'Ajustes',
@@ -279,6 +294,13 @@ export const translations = {
       priorityNormal: 'Normale',
       priorityHigh: 'Haute',
       priorityHint: 'Quand plusieurs événements se disputent le même créneau ou la même salle, celui de plus haute priorité est planifié en premier.',
+      recurring: 'Activer les événements récurrents',
+      frequency: 'Fréquence de répétition',
+      daily: 'Quotidien',
+      weekly: 'Hebdomadaire',
+      occurrenceCount: 'Nombre de répétitions',
+      occurrences: 'occurrences',
+      recurrenceHint: 'Le nombre inclut l’événement initial. Maximum 10 occurrences.',
     },
     settings: {
       title: 'Paramètres',
@@ -301,6 +323,7 @@ export const translations = {
       languageDesc: 'Choisissez votre langue préférée.',
     },
   },
+
   de: {
     appName: 'Terminplaner',
     nav: {
@@ -379,6 +402,13 @@ export const translations = {
       priorityNormal: 'Normal',
       priorityHigh: 'Hoch',
       priorityHint: 'Wenn mehrere Termine um denselben Zeitraum oder Raum konkurrieren, wird der mit höherer Priorität zuerst geplant.',
+      recurring: 'Wiederkehrenden Termin aktivieren',
+      frequency: 'Wiederholungshäufigkeit',
+      daily: 'Täglich',
+      weekly: 'Wöchentlich',
+      occurrenceCount: 'Anzahl der Termine',
+      occurrences: 'Termine',
+      recurrenceHint: 'Die Anzahl beinhaltet den ursprünglichen Termin. Maximal 10 Termine.',
     },
     settings: {
       title: 'Einstellungen',
