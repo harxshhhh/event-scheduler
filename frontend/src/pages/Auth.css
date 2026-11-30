@@ -3,8 +3,16 @@
   grid-template-columns: 1.3fr 1fr;
   width: 100%;
   min-height: 100vh;
-  background: #05070C;
+  background: var(--bg);
+  color: var(--text-primary);
+  --auth-link: #5B8FE0;
+  --auth-error: #D97B77;
   font-family: 'Inter', sans-serif;
+}
+
+body.theme-light .auth-page {
+  --auth-link: #3B6FD9;
+  --auth-error: #B85450;
 }
 
 .auth-hero {
@@ -21,7 +29,7 @@
 .auth-hero-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(5,7,12,0) 40%, rgba(5,7,12,0.85) 100%);
+  background: linear-gradient(90deg, transparent 40%, color-mix(in srgb, var(--bg) 85%, transparent) 100%);
 }
 
 .auth-panel {
@@ -29,7 +37,7 @@
   flex-direction: column;
   justify-content: center;
   padding: 64px 72px;
-  color: #E8ECF4;
+  color: var(--text-primary);
   width: 100%;
 }
 
@@ -38,7 +46,7 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 0.06em;
-  color: #5B8FE0;
+  color: var(--auth-link);
   margin-bottom: 16px;
 }
 
@@ -47,13 +55,13 @@
   font-size: 30px;
   font-weight: 600;
   line-height: 1.25;
-  color: #F2F4F8;
+  color: var(--text-primary);
   margin: 0 0 12px 0;
 }
 
 .auth-subtext {
   font-size: 15px;
-  color: #8B95AC;
+  color: var(--text-secondary);
   line-height: 1.5;
   margin-bottom: 40px;
   max-width: 340px;
@@ -68,7 +76,7 @@
 
 .auth-welcome-sub {
   font-size: 14px;
-  color: #8B95AC;
+  color: var(--text-secondary);
   margin-bottom: 32px;
 }
 
@@ -82,17 +90,17 @@
 .auth-field label {
   display: block;
   font-size: 13px;
-  color: #8B95AC;
+  color: var(--text-secondary);
   margin-bottom: 6px;
 }
 
 .auth-field input {
   width: 100%;
-  background: #10141D;
-  border: 1px solid #2A3344;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 6px;
   padding: 11px 14px;
-  color: #E8ECF4;
+  color: var(--text-primary);
   font-size: 14px;
   font-family: 'Inter', sans-serif;
   outline: none;
@@ -101,17 +109,17 @@
 }
 
 .auth-field input:focus {
-  border-color: #5B8FE0;
+  border-color: var(--auth-link);
 }
 
 .auth-error {
-  color: #D97B77;
+  color: var(--auth-error);
   font-size: 13px;
   margin: 0;
 }
 
 .auth-submit {
-  background: #3B6FD9;
+  background: var(--accent);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -125,7 +133,7 @@
 }
 
 .auth-submit:hover:not(:disabled) {
-  background: #4A7CE3;
+  background: var(--accent-hover);
 }
 
 .auth-submit:disabled {
@@ -136,13 +144,13 @@
 .auth-switch {
   margin-top: 28px;
   font-size: 14px;
-  color: #8B95AC;
+  color: var(--text-secondary);
 }
 
 .auth-switch button {
   background: none;
   border: none;
-  color: #5B8FE0;
+  color: var(--auth-link);
   font-size: 14px;
   cursor: pointer;
   padding: 0;
