@@ -29,7 +29,12 @@ body.theme-light .app-shell {
   display: flex;
   flex-direction: column;
   padding: 24px 16px;
-  position: relative;
+  box-sizing: border-box;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: flex-start;
+  overflow-y: auto;
   z-index: 1;
 }
 
