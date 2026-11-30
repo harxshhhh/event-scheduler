@@ -8,6 +8,7 @@ Built for a BSc Artificial Intelligence final project at Anglia Ruskin Universit
 - Sign up, log in and log out (JWT authentication)
 - Create events with a title, duration, time window, room capacity and participants (mandatory or optional)
 - **Event priority:** low, normal or high. When events compete for the same slot or room, higher priority is scheduled first
+- **Recurring events:** repeat an event daily or weekly, 2 to 10 times. Each repeat is created as its own event and scheduled separately
 - Enter your weekly availability
 - Automatic scheduling: the system picks the best slot and room for an event
 - **Schedule all pending:** schedules every pending event at once, highest priority first
@@ -24,6 +25,8 @@ Built for a BSc Artificial Intelligence final project at Anglia Ruskin Universit
    - **Room:** the room must be big enough and not already booked.
 3. Score the remaining options: 60% room fit and 40% availability of optional participants.
 4. Pick the highest-scoring option. If none is left, the event stays pending and the reasons are returned.
+
+**Recurring events:** when an event repeats, the backend creates one event per occurrence (1 day or 7 days apart) in a single database transaction, links them with a series id and copies the participants. Each occurrence is then scheduled on its own, so one can stay pending (for example if a mandatory participant is unavailable that day) while the others are scheduled. Deleting the first event deletes the whole series.
 
 **Priorities:** `POST /api/schedule-pending` schedules pending events one at a time in this order: priority (3 high, 2 normal, 1 low), then oldest first. A high-priority event therefore gets first pick of slots and rooms, and lower-priority events fit around it.
 
@@ -65,20 +68,25 @@ The `.env` file is not in this repository. Copy `backend/.env.example` and set y
 ```bash
 docker exec -it scheduler_db psql -U scheduler_user -d scheduler_db -c "ALTER TABLE events ADD COLUMN priority SMALLINT NOT NULL DEFAULT 2 CHECK (priority BETWEEN 1 AND 3);"
 ```
-A fresh `docker compose up` creates it automatically.
+Likewise, if you created the database before recurring events were added, apply the migration once from the project root:
+```bash
+docker exec -i scheduler_db psql -U scheduler_user -d scheduler_db < database/migrations/002_recurring_events.sql
+```
+A fresh `docker compose up` creates the priority column and the recurrence columns automatically.
 
 ## Run the tests
 ```bash
 cd backend
 npm test
 ```
-The 14 tests use an in-memory stand-in for the database, so they run in under a second and don't need Docker. They cover:
+The 18 tests use an in-memory stand-in for the database, so they run in under a second and don't need Docker. They cover:
 - conflicting availability between participants
 - participant availability (including a Sunday regression test)
 - room capacity limits and rooms that are already booked
 - participants who already have an overlapping event
 - cases where no feasible schedule exists
 - scheduling priorities (a high-priority event created later wins a contested slot)
+- recurring events (daily and weekly dates, repeat count limits, unsupported frequencies)
 
 ## API overview
 All routes need a login token (`Authorization: Bearer <token>`) except register and login.
@@ -87,7 +95,7 @@ All routes need a login token (`Authorization: Bearer <token>`) except register 
 | --- | --- | --- |
 | POST | `/api/auth/register`, `/api/auth/login` | Create an account, log in |
 | GET | `/api/auth/me` | Current user |
-| GET, POST | `/api/events` | List events, create an event (with `priority` 1 to 3) |
+| GET, POST | `/api/events` | List events, create an event (with `priority` 1 to 3, and optionally `recurrence_frequency` `daily` or `weekly` with `recurrence_count` 1 to 10) |
 | GET, PUT, DELETE | `/api/events/:id` | Read, update or delete an event |
 | POST | `/api/events/:id/schedule` | Run the scheduler for one event |
 | POST | `/api/schedule-pending` | Schedule all pending events, highest priority first |
@@ -98,6 +106,7 @@ backend/
   src/
     routes/       Express routes (auth, events, schedule, availability, rooms, users)
     scheduler/    Scheduling engine (candidate slots, constraints, scoring, priorities)
+    recurrence/   Recurring event date generation
     middleware/   JWT authentication
     db/           Database connection
   test/           Scheduler tests and fake database
@@ -106,12 +115,13 @@ frontend/
     pages/        Dashboard, Create Event, Availability, Settings, Login
     i18n/         English, Spanish, French and German text
     api/          API client
-database/init/    SQL schema and seed data
+database/init/    SQL schema, seed data and recurrence columns
+database/migrations/  SQL migrations for existing databases
 docker-compose.yml
 ```
 
 ## How AI was used
-Most of the code was generated with AI assistance under my direction. I designed the scheduling rules, checked each change in the real files, tested the results and fixed bugs. Every task was logged in a development log (time spent, whether AI was used, problems found), which is the data for the evaluation in my report. A small number of features are being built with and without AI so the two can be compared.
+Most of the code was generated with AI assistance under my direction. I designed the scheduling rules, checked each change in the real files, tested the results and fixed bugs. Every task was logged in a development log (time spent, whether AI was used, problems found), which is the data for the evaluation in my report. Two matching features were built so the two ways of working can be compared: scheduling priorities with AI assistance, and recurring events without AI (on its own branch, `feature/recurring-no-ai`). The comparison looks at development time, defects, tests and code quality, and its limits are described in the report.
 
 ## Ethics
 Ethics application ETH2526-3817, rated Green (low risk), no ethical approval required.
