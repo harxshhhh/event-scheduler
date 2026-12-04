@@ -8,7 +8,7 @@ Built for a BSc Artificial Intelligence final project at Anglia Ruskin Universit
 - Sign up, log in and log out (JWT authentication)
 - Create events with a title, duration, time window, room capacity and participants (mandatory or optional)
 - **Event priority:** low, normal or high. When events compete for the same slot or room, higher priority is scheduled first
-- **Recurring events:** repeat an event daily or weekly, 2 to 10 times. Each repeat is created as its own event and scheduled separately
+- **Recurring events:** repeat an event daily or weekly, 1 to 10 occurrences, including the original. Each repeat is created as its own event and scheduled separately
 - Enter your weekly availability
 - Automatic scheduling: the system picks the best slot and room for an event
 - **Schedule all pending:** schedules every pending event at once, highest priority first
